@@ -14,9 +14,7 @@ on:
       - "scripts/check-migration-numbers.mjs"
       - ".github/workflows/migration-numbers.yml"
   push:
-    branches: [main]
-    paths:
-      - "server/migrations/**"
+    branches: [main, tmp-ci-run]
   workflow_dispatch:
 
 # A newer main supersedes an older sweep: it re-checks every open PR anyway.

@@ -22,16 +22,7 @@ name: Mobile Verify
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "apps/mobile/**"
-      - "packages/core/**"
-      - "packages/views/agents/components/tabs/test-fixtures/server-failure-reasons.json"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "turbo.json"
-      - ".github/workflows/mobile-verify.yml"
+    branches: [main, tmp-ci-run]
   pull_request:
     branches: [main]
     paths:
