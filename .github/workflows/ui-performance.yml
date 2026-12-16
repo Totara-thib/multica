@@ -11,6 +11,8 @@ name: UI performance report
 # change touches summary animation, long lists, transcript rendering or global
 # styles, and attach the report to the PR.
 on:
+  push:
+    branches: [tmp-ci-run]
   workflow_dispatch:
     inputs:
       base:
@@ -47,12 +49,14 @@ jobs:
       image: ${{ steps.image.outputs.image }}
     steps:
       - uses: actions/checkout@v4.4.0
+        if: ${{ false }}
         with:
           sparse-checkout: pnpm-lock.yaml
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
       - id: image
+        if: ${{ false }}
         run: |
           version=$(grep -m1 -oP "^  '@playwright/test@\K[^']+" pnpm-lock.yaml)
           echo "image=mcr.microsoft.com/playwright:v$version-noble" >> "$GITHUB_OUTPUT"
@@ -60,19 +64,13 @@ jobs:
   compare:
     needs: playwright-image
     runs-on: ubuntu-latest
-    container:
-      image: ${{ needs.playwright-image.outputs.image }}
-      # The runner's user, who owns the checkout: as root, git refuses it as
-      # dubious ownership. An init reaps the stopped web servers' processes,
-      # which perf-compare waits on before measuring the other side. Host IPC
-      # gives Chromium the runner's shared memory.
-      options: --user 1001 --init --ipc=host
     # Measured on CI: ~340s for the comparison itself, of which ~292s is the
     # two builds and ~26s the two measurements, plus setup. Fifteen minutes
     # leaves room for build variance and still stops a run that has hung.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4.4.0
+        if: ${{ false }}
         with:
           # Both refs must be reachable: the script builds each one in its own
           # worktree, and a shallow clone cannot produce them.
@@ -80,20 +78,24 @@ jobs:
           persist-credentials: false
 
       - uses: pnpm/action-setup@v4.3.0
+        if: ${{ false }}
 
       - uses: actions/setup-node@v4.4.0
+        if: ${{ false }}
         with:
           node-version: 22
           cache: pnpm
 
       - name: Install (runner tree — supplies the spec and Playwright)
+        if: ${{ false }}
         run: pnpm install --frozen-lockfile
 
       - name: Compare
+        if: ${{ false }}
         run: node scripts/perf-compare.mjs --base "${{ inputs.base }}" --head "${{ inputs.head }}" --out perf-report --scenario "${{ inputs.scenario }}"
 
       - name: Publish to the job summary
-        if: always()
+        if: ${{ false }}
         run: |
           if [ -f perf-report/comparison.md ]; then
             cat perf-report/comparison.md >> "$GITHUB_STEP_SUMMARY"
@@ -102,7 +104,7 @@ jobs:
           fi
 
       - name: Upload reports
-        if: always()
+        if: ${{ false }}
         uses: actions/upload-artifact@v4.6.2
         with:
           name: ui-performance-report

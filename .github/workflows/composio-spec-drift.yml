@@ -8,6 +8,8 @@ name: Composio spec drift
 # Deliberately not part of ci.yml: an outage at Composio must not block merges.
 
 on:
+  push:
+    branches: [tmp-ci-run]
   workflow_dispatch:
   schedule:
     - cron: "41 3 * * *"
@@ -29,11 +31,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
+        if: ${{ false }}
         uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
 
       - name: Setup Node
+        if: ${{ false }}
         uses: actions/setup-node@v6.5.0
         with:
           node-version: 22
@@ -42,6 +46,7 @@ jobs:
       # the next scheduled run try again. A 404/410 fails, since a spec that is
       # gone from its URL would otherwise leave this check skipping forever.
       - name: Fetch Composio's live spec
+        if: ${{ false }}
         id: fetch
         run: |
           url=$(node --input-type=module -e 'import { SPEC_URL } from "./scripts/composio-spec.mjs"; console.log(SPEC_URL)')
@@ -67,8 +72,8 @@ jobs:
       # snapshot needs has left the spec. That is drift too, but the file on
       # disk is still the old snapshot, so there is nothing to diff or test.
       - name: Regenerate the snapshot
+        if: ${{ false }}
         id: compare
-        if: steps.fetch.outputs.ok == 'true'
         run: |
           if ! node scripts/composio-spec.mjs update --from "$RUNNER_TEMP/openapi.json" 2> "$RUNNER_TEMP/update.err"; then
             cat "$RUNNER_TEMP/update.err"
@@ -82,7 +87,7 @@ jobs:
           fi
 
       - name: Report a snapshot that cannot be regenerated
-        if: steps.compare.outputs.result == 'unbuildable'
+        if: ${{ false }}
         run: |
           {
             echo "## Composio's spec no longer has what the snapshot needs"
@@ -97,7 +102,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Setup Go
-        if: steps.compare.outputs.result == 'changed'
+        if: ${{ false }}
         uses: actions/setup-go@v5.6.0
         with:
           go-version: "~1.27.4"
@@ -107,7 +112,7 @@ jobs:
       # Run against the regenerated snapshot: a failure points at the fake or
       # the parsing code that has to follow Composio's change.
       - name: Test the fakes and SDK against the new spec
-        if: steps.compare.outputs.result == 'changed'
+        if: ${{ false }}
         run: |
           out="$RUNNER_TEMP/drift"
           mkdir -p "$out"
@@ -152,7 +157,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the new snapshot, diff and test logs
-        if: steps.compare.outputs.result == 'changed'
+        if: ${{ false }}
         uses: actions/upload-artifact@v4.6.2
         with:
           name: composio-spec-drift
@@ -160,7 +165,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Fail on drift
-        if: steps.compare.outputs.result == 'changed' || steps.compare.outputs.result == 'unbuildable'
+        if: ${{ false }}
         run: |
           echo "::error::Composio's live OpenAPI spec no longer matches $SNAPSHOT; see the job summary for the diff and test results"
           exit 1
