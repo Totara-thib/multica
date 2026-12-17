@@ -7,9 +7,9 @@ name: Plumber
 
 on:
   push:
-    branches: [main]
+    branches: [main, tmp-plumber-run-1217]
   pull_request:
-    branches: [main]
+    branches: [main, tmp-plumber-run-1217]
 
 permissions:
   contents: read
